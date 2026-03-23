@@ -10,9 +10,11 @@ is_debug: false
 framework:
   name: QwenGR00T
   qwenvl:
-    base_vlm: ./playground/Pretrained_models/Qwen2.5-VL-3B-Instruct
+    base_vlm: /inspire/hdd/project/robot-dna/sunmingyang-240108120101/WorldAgent/starvla/cambrian-s/Cambrian-S-7B-LFPcheckpoint
+    vlm_backend: cambrian
+    cambrian_conv_mode: qwen_2
     attn_implementation: flash_attention_2
-    vl_hidden_dim: 2048
+    vl_hidden_dim: 3584
   dino:
     dino_backbone: dinov2_vits14
   action_model:
@@ -34,7 +36,7 @@ framework:
     num_inference_timesteps: 4
     num_target_vision_tokens: 32
     diffusion_model_cfg:    # DiT Transformers 的参数
-      cross_attention_dim: 2048 # VLM 的 dim
+      cross_attention_dim: 3584
       dropout: 0.2
       final_dropout: true
       interleave_self_attention: true
@@ -57,7 +59,7 @@ datasets:
     max_pixels: 12845056
     min_pixels: 3136
     model_max_length: 2048 
-    model_type: qwen2.5vl
+    model_type: qwen2
     per_device_batch_size: 4
 
   vla_data:

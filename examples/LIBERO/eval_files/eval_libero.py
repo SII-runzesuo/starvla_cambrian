@@ -219,6 +219,7 @@ def eval_libero(args: Args) -> None:
                 / f"rollout_{task_segment}_episode{episode_idx}_{suffix}.mp4",
                 [np.asarray(x) for x in replay_images],
                 fps=10,
+                codec="libx264",
             )
             
             full_actions = np.stack(full_actions)

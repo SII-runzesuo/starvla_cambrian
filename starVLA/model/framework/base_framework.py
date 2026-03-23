@@ -100,19 +100,28 @@ class baseframework(PreTrainedModel):
         # logger.info(f"Loading model weights from `{pretrained_checkpoint}`")
         model_keys = set(FrameworkModel.state_dict().keys())
         checkpoint_keys = set(model_state_dict.keys())
-        try:
-            FrameworkModel.load_state_dict(model_state_dict, strict=True)
-        except RuntimeError as e:
-            # must keep all keys matched
-            common_keys = model_keys.intersection(checkpoint_keys)
-            missing_keys = model_keys - common_keys
-            unexpected_keys = checkpoint_keys - common_keys
-            if missing_keys:
-                logger.warning(f"Missing keys in state_dict: {missing_keys}")
-            if unexpected_keys:
-                logger.warning(f"Unexpected keys in state_dict: {unexpected_keys}")
+        missing_keys = model_keys - checkpoint_keys
+        unexpected_keys = checkpoint_keys - model_keys
 
-            raise e
+        # Frozen components (e.g. vision towers) keep their own pretrained weights
+        # and are not expected in every training checkpoint.
+        frozen_prefixes = ("qwen_vl_interface.model.model.vision_tower_aux_list.",)
+        critical_missing = {k for k in missing_keys if not any(k.startswith(p) for p in frozen_prefixes)}
+
+        if not critical_missing and not unexpected_keys:
+            FrameworkModel.load_state_dict(model_state_dict, strict=False)
+        else:
+            try:
+                FrameworkModel.load_state_dict(model_state_dict, strict=True)
+            except RuntimeError as e:
+                if critical_missing:
+                    logger.warning(f"Missing keys in state_dict: {critical_missing}")
+                if unexpected_keys:
+                    logger.warning(f"Unexpected keys in state_dict: {unexpected_keys}")
+                raise e
+
+        if missing_keys and not critical_missing:
+            logger.info(f"Skipped {len(missing_keys)} frozen pretrained keys not in checkpoint (e.g. vision tower).")
 
         # **ensure model is on GPU**
         FrameworkModel = FrameworkModel

@@ -65,8 +65,11 @@ class Qwen_PI(baseframework):
         self.config = config
         self.qwen_vl_interface = get_vlm_model(config=self.config)
 
-        # dynamic get llm config
-        num_vl_layers, llm_hidden_size = 36, self.qwen_vl_interface.model.config.hidden_size
+        # dynamic get llm config（与 backbone 层数一致，例如 Qwen2-7B=28，勿写死 36）
+        llm_hidden_size = self.qwen_vl_interface.model.config.hidden_size
+        num_vl_layers = getattr(self.config.framework.qwenvl, "num_vl_layers", None)
+        if num_vl_layers is None:
+            num_vl_layers = getattr(self.qwen_vl_interface.model.config, "num_hidden_layers", 36)
         self.config.framework.qwenvl.vl_hidden_dim = llm_hidden_size
         self.config.framework.qwenvl.num_vl_layers = num_vl_layers
 

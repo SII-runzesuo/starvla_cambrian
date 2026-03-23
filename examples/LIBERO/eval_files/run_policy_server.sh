@@ -1,8 +1,16 @@
 #!/bin/bash
-export PYTHONPATH=$(pwd):${PYTHONPATH} # let LIBERO find the websocket tools from main repo
-export star_vla_python=/mnt/petrelfs/share/yejinhui/Envs/miniconda3/envs/starVLA/bin/python
-your_ckpt=results/Checkpoints/1208_libero_all_QwenPI_qwen3/checkpoints/steps_50000_pytorch_model.pt
-gpu_id=7
+export CAMBRIAN_REPO=/inspire/hdd/project/robot-dna/sunmingyang-240108120101/WorldAgent/starvla/cambrian-s
+export PYTHONPATH=${CAMBRIAN_REPO}:$(pwd):${PYTHONPATH}
+export star_vla_python=/root/miniconda3/envs/starVLA/bin/python
+export HF_HOME=/inspire/hdd/project/robot-dna/sunmingyang-240108120101/WorldAgent/wm_vjepa/cache
+export HUGGINGFACE_HUB_CACHE=/inspire/hdd/project/robot-dna/sunmingyang-240108120101/WorldAgent/wm_vjepa/cache
+export TRANSFORMERS_CACHE=/inspire/hdd/project/robot-dna/sunmingyang-240108120101/WorldAgent/wm_vjepa/cache
+export TORCH_HOME=/inspire/hdd/project/robot-dna/sunmingyang-240108120101/WorldAgent/wm_vjepa/cache
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+export HF_DATASETS_OFFLINE=1
+your_ckpt=results/Checkpoints/libero_cambrian_s7b_qwenGR00T_4/checkpoints/steps_20000_pytorch_model.pt
+gpu_id=1
 port=5694
 ################# star Policy Server ######################
 

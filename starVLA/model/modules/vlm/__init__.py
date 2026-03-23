@@ -1,6 +1,12 @@
 def get_vlm_model(config):
 
     vlm_name = config.framework.qwenvl.base_vlm
+    vlm_backend = getattr(config.framework.qwenvl, "vlm_backend", None)
+
+    if vlm_backend == "cambrian" or (isinstance(vlm_name, str) and "cambrian" in vlm_name.lower()):
+        from .Cambrian import _Cambrian_VL_Interface
+
+        return _Cambrian_VL_Interface(config)
 
     if "Qwen2.5-VL" in vlm_name or "nora" in vlm_name.lower(): # temp for some ckpt
         from .QWen2_5 import _QWen_VL_Interface 
